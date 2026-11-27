@@ -20,6 +20,9 @@
       <p v-else-if="!data" class="card empty muted">{{ $t('common.loading') }}</p>
 
       <template v-else>
+        <!-- Écurie du week-end : l'autre jeu du Grand Prix, avec ses cartes -->
+        <FantasyWidget />
+
         <!-- Prochaine course -->
         <section v-if="next" class="card next">
           <div class="next-head">
@@ -89,6 +92,12 @@
               </button>
             </div>
             <p v-if="message" class="small" :class="messageError ? 'error' : 'success'">{{ message }}</p>
+            <!-- Juste après un pronostic : invitation à aligner aussi son écurie -->
+            <div v-if="nudgeFantasy && col.fantasy && !col.fantasy.next?.mine" class="fantasy-nudge">
+              <Icon name="cards" :size="18" />
+              <p class="small">{{ $t('fantasyWidget.afterPrediction') }}</p>
+              <router-link to="/pronostics/ecurie" class="btn">{{ $t('fantasyWidget.afterPredictionCta') }}</router-link>
+            </div>
           </form>
 
           <!-- Fermé : en attente des résultats -->
@@ -189,6 +198,7 @@ import { intlLocale } from '@/i18n'
 import Icon from '@/components/Icon.vue'
 import CircuitMap from '@/components/CircuitMap.vue'
 import F1Card from '@/components/cards/F1Card.vue'
+import FantasyWidget from '@/components/cards/FantasyWidget.vue'
 import PlayerAvatar from '@/components/cards/PlayerAvatar.vue'
 import { useCollectionStore } from '@/stores/collectionStore'
 import { fetchPredictionLeaderboard } from '@/services/collection'
@@ -227,6 +237,7 @@ const form = reactive({ p1: '', p2: '', p3: '', pole: '' })
 const saving = ref(false)
 const message = ref('')
 const messageError = ref(false)
+const nudgeFantasy = ref(false)
 const complete = computed(() => PODIUM.every((s) => form[s]) && form.pole)
 const dirty = computed(() => {
   const mine = next.value?.mine
@@ -247,6 +258,7 @@ async function save() {
   try {
     await col.savePrediction(next.value.season, next.value.round, { ...form })
     message.value = t('predictions.savedMsg')
+    nudgeFantasy.value = true
   } catch (err) {
     messageError.value = true
     message.value = economyMessage(err)
@@ -354,6 +366,26 @@ onUnmounted(() => clearInterval(timer))
 .page-head .title-lg { margin: 6px 0 6px; }
 
 /* Pronostics / Écurie du week-end (même barre que FantasyView) */
+.fantasy-nudge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgb(232 193 90 / 0.35);
+  background: rgb(232 193 90 / 0.08);
+  color: #e8c15a;
+}
+
+.fantasy-nudge p { flex: 1; margin: 0; color: var(--text); }
+.fantasy-nudge .btn { flex: none; }
+
+@media (max-width: 560px) {
+  .fantasy-nudge { flex-wrap: wrap; }
+  .fantasy-nudge .btn { width: 100%; justify-content: center; }
+}
+
 .subnav { display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; }
 
 .subnav-link {

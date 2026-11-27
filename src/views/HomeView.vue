@@ -39,6 +39,7 @@
       <InstallBanner />
       <PacksWidget />
       <PredictionWidget />
+      <FantasyWidget />
 
       <div class="home-grid">
         <!-- Classement pilotes -->
@@ -221,6 +222,7 @@ import CarImage from '@/components/CarImage.vue'
 import PacksWidget from '@/components/cards/PacksWidget.vue'
 import InstallBanner from '@/components/InstallBanner.vue'
 import PredictionWidget from '@/components/cards/PredictionWidget.vue'
+import FantasyWidget from '@/components/cards/FantasyWidget.vue'
 import { useF1Store } from '@/stores/f1Store'
 import { usePrefsStore } from '@/stores/prefsStore'
 import {
