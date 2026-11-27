@@ -496,7 +496,9 @@ onUnmounted(() => clearInterval(timer))
 }
 
 .pick select:focus { outline: none; }
-.pick option { color: #111; }
+/* Liste déroulante sombre (color-scheme: dark) : texte clair sur le fond du thème */
+.pick option { background: var(--surface); color: var(--text); }
+.pick option:disabled { color: rgba(244, 245, 247, 0.35); }
 
 .scale {
   margin: 4px 0 0;
