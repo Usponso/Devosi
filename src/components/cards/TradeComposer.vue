@@ -30,9 +30,15 @@
         <p v-if="lastCopies.length" class="warn small">
           <Icon name="star" :size="13" /> {{ $t('composer.lastCopy', { names: lastCopies.map((c) => c.name).join(', ') }) }}
         </p>
+        <!-- Ce qui intéresse l'ami : les cartes qu'il n'a pas -->
+        <label v-if="theirCards" class="lack-toggle small">
+          <input v-model="onlyTheyLack" type="checkbox" />
+          {{ $t('composer.onlyTheyLack', { n: theyLackCount }) }}
+        </label>
         <CardPicker v-model:query="myQuery" v-model:type="myType" :cards="myPool" :selected="give" :limit="myLimit" :note="$t('composer.myNote')" @pick="(id) => toggle(give, id)" @more="myLimit += 40">
           <template #badge="{ card }">
             <span class="count mono">×{{ col.owned.get(card.id) }}</span>
+            <span v-if="theyLack(card.id)" class="count new lack">{{ $t('composer.theyLack') }}</span>
           </template>
         </CardPicker>
       </div>
@@ -134,15 +140,25 @@ function toggle(list, id) {
   else if (list.length < MAX) list.push(id)
 }
 
-// Ma collection : doublons d'abord, puis les plus rares (jamais d'édition)
+// Ma collection : celles qui manquent à l'ami d'abord, puis mes doublons, puis les plus rares
+// (jamais d'édition) ; filtre possible sur ses seuls manques
 const myQuery = ref('')
 const myType = ref('all')
 const myLimit = ref(40)
+const onlyTheyLack = ref(false)
+/** L'ami n'a pas cette carte (faux tant que sa collection n'est pas chargée) */
+const theyLack = (id) => Boolean(theirCards.value) && !theirCount.value.has(id)
 const myPool = computed(() =>
   col.cards
-    .filter((c) => !c.edition && col.owned.has(c.id))
-    .sort((a, b) => col.owned.get(b.id) - col.owned.get(a.id) || RARITY_RANK[b.rarity] - RARITY_RANK[a.rarity]),
+    .filter((c) => !c.edition && col.owned.has(c.id) && (!onlyTheyLack.value || theyLack(c.id)))
+    .sort(
+      (a, b) =>
+        theyLack(b.id) - theyLack(a.id) ||
+        col.owned.get(b.id) - col.owned.get(a.id) ||
+        RARITY_RANK[b.rarity] - RARITY_RANK[a.rarity],
+    ),
 )
+const theyLackCount = computed(() => col.cards.filter((c) => !c.edition && col.owned.has(c.id) && theyLack(c.id)).length)
 
 // Sa collection : celles qui me manquent d'abord, puis ses doublons (plus faciles à obtenir), puis les plus rares
 const theirCards = ref(null)
@@ -298,6 +314,16 @@ async function send() {
 .count.new { top: auto; bottom: 3px; background: var(--accent); color: var(--on-accent); }
 /* Exemplaire unique chez l'ami : moins susceptible d'être échangé */
 .count.single { color: rgba(255, 255, 255, 0.6); }
+/* Carte qui manque à l'ami : vert, pour la repérer d'un coup d'œil */
+.count.lack { background: var(--success, #3ecf8e); color: #06130c; }
+
+.lack-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 8px;
+  cursor: pointer;
+}
 
 .cp-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
 .btn:disabled { opacity: 0.55; cursor: default; }
