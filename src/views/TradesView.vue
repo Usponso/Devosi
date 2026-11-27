@@ -100,10 +100,10 @@
                   <div class="mini-cards">
                     <div v-for="c in cardsOf(t.direction === 'received' ? t.take : t.give)" :key="c.id" class="mini-wrap">
                       <F1Card :card="c" :interactive="false" class="mini" />
-                      <!-- Mes exemplaires de la carte donnée : doublon ou dernier -->
+                      <!-- Quantité donnée (toujours 1 exemplaire), avec l'alerte si c'est mon dernier -->
                       <template v-if="t.status === 'pending'">
-                        <span v-if="(col.owned.get(c.id) ?? 0) <= 1" class="mini-badge last">{{ $t('trades.last') }}</span>
-                        <span v-else class="mini-badge mono">×{{ col.owned.get(c.id) }}</span>
+                        <span v-if="(col.owned.get(c.id) ?? 0) <= 1" class="mini-badge last">×1 · {{ $t('trades.last') }}</span>
+                        <span v-else class="mini-badge mono">×1</span>
                       </template>
                     </div>
                   </div>
