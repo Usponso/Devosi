@@ -2,13 +2,17 @@
   <div
     ref="root"
     class="f1card"
-    :class="[locked ? 'locked' : `r-${card.rarity}`, { 'face-down': faceDown, tilt: interactive && !locked, zoomable: canZoom, [`finish-${finish}`]: finish && !locked, edition: editionLabel, 'is-masterpiece': isMasterpiece, 'is-poster': isPoster, 'is-fullart': isFullArt, 'is-playing': isFullArt && card.type === 'playing_card' }]"
+    :class="[locked ? 'locked' : `r-${card.rarity}`, { 'face-down': faceDown, tilt: interactive && !locked, zoomable: canZoom, [`finish-${finish}`]: finish && !locked, edition: editionLabel, 'is-masterpiece': isMasterpiece, 'is-poster': isPoster, 'is-fullart': isFullArt, 'is-playing': isFullArt && card.type === 'playing_card', thick: edge }]"
     :style="locked ? null : { '--tc': card.color }"
     @pointermove="onMove"
     @pointerleave="onLeave"
     @click="zoom"
   >
     <div class="inner">
+      <!-- Tranche (carte épaisse) -->
+      <div v-if="edge" class="edge" aria-hidden="true">
+        <i v-for="(w, i) in edge" :key="i" :style="w" />
+      </div>
       <!-- Recto -->
       <div class="face front">
         <div v-if="locked" class="locked-face">
@@ -137,6 +141,8 @@ const props = defineProps({
   zoomFinishes: { type: Object, default: null },
   /** Numéro de l'exemplaire (vitraux) : par défaut celui du tirage, sinon le plus petit possédé */
   serial: { type: Number, default: undefined },
+  /** Épaisseur de vraie carte (tranche visible en rotation) : visionneuse et ouvertures */
+  thick: { type: Boolean, default: false },
 })
 
 const viewer = useCardViewer()
@@ -161,6 +167,55 @@ const isPoster = computed(() => !props.locked && props.card.type === 'poster')
 const isFullArt = computed(() => !props.locked && ['stained_glass', 'playing_card'].includes(props.card.type))
 const BACKS = { stained_glass: '/cards/vitraux/dos.jpg', playing_card: '/cards/jeu/dos.jpg' }
 const specialBack = computed(() => (isFullArt.value ? BACKS[props.card.type] : null))
+
+/* ---------- Épaisseur : tranche de carton visible quand la carte pivote ---------- */
+/*
+ * La tranche fait le tour de la carte : côtés droits et coins arrondis découpés en segments,
+ * chacun posé perpendiculairement à la carte. Les mesures suivent la face de chaque type
+ * (en cqw : la carte fait 100 de large et 140 de haut).
+ */
+const EDGE_SEG = 6
+const edgeCache = new Map()
+function edgeWalls(x0, w, r) {
+  const key = `${x0}-${w}-${r}`
+  if (edgeCache.has(key)) return edgeCache.get(key)
+  const h = 140
+  const pts = []
+  const arc = (cx, cy, a0) => {
+    for (let k = 0; k <= EDGE_SEG; k++) {
+      const a = a0 + (Math.PI / 2) * (k / EDGE_SEG)
+      pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)])
+    }
+  }
+  arc(x0 + w - r, r, -Math.PI / 2)
+  arc(x0 + w - r, h - r, 0)
+  arc(x0 + r, h - r, Math.PI / 2)
+  arc(x0 + r, r, Math.PI)
+  const walls = []
+  pts.forEach(([x1, y1], i) => {
+    const [x2, y2] = pts[(i + 1) % pts.length]
+    const len = Math.hypot(x2 - x1, y2 - y1)
+    if (len < 0.01) return
+    const a = Math.atan2(y2 - y1, x2 - x1)
+    walls.push({
+      left: `${(x1 + x2) / 2}cqw`,
+      top: `${(y1 + y2) / 2}cqw`,
+      width: `${len + 0.3}cqw`,
+      transform: `translate(-50%, -50%) rotateZ(${a.toFixed(4)}rad) rotateX(90deg)`,
+      // Ombrage léger selon l'orientation du bord (lumière venant d'en haut à gauche)
+      filter: `brightness(${(0.78 + 0.22 * Math.cos(a - Math.PI * 1.25)).toFixed(3)})`,
+    })
+  })
+  edgeCache.set(key, walls)
+  return walls
+}
+const edge = computed(() => {
+  if (!props.thick || props.locked) return null
+  if (isFullArt.value) return edgeWalls(3.33, 93.34, props.card.type === 'playing_card' ? 7 : 2.4)
+  if (isMasterpiece.value) return edgeWalls(0, 100, 2)
+  if (isPoster.value) return edgeWalls(0, 100, 2.4)
+  return edgeWalls(0, 100, 6)
+})
 /** Vitrail : « 07/25 » ; « /25 » quand le numéro n'est pas connu (carte d'un autre joueur) */
 const serialLabel = computed(() => {
   const total = props.card.printRun
@@ -292,6 +347,24 @@ function onLeave() {
 }
 
 .back { transform: rotateY(180deg); }
+
+/* Carte épaisse : recto et verso écartés de l'épaisseur, tranche crème à âme noire entre les deux */
+.thick { --thick: 4px; }
+.thick .front { transform: translateZ(calc(var(--thick) / 2)); }
+.thick .back { transform: rotateY(180deg) translateZ(calc(var(--thick) / 2)); }
+
+.edge {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.edge i {
+  position: absolute;
+  height: var(--thick);
+  background: linear-gradient(to bottom, #e9e4d8 0 38%, #1e1e1e 38% 62%, #e9e4d8 62%);
+}
 
 /*
  * Carte face cachée : le recto est masqué explicitement. Firefox laisse sinon apparaître

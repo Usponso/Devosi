@@ -178,7 +178,7 @@
           </div>
           <template v-else>
             <button class="reveal-card" :aria-label="reveal.flipped ? reveal.card.name : $t('atelier.flip')" @click="reveal.flipped = true">
-              <F1Card :card="reveal.card" :face-down="!reveal.flipped" :is-new="reveal.flipped && reveal.card.isNew" />
+              <F1Card :card="reveal.card" thick :face-down="!reveal.flipped" :is-new="reveal.flipped && reveal.card.isNew" />
             </button>
             <p class="muted small">{{ reveal.flipped ? (reveal.card.isNew ? $t('atelier.newCard') : $t('atelier.duplicate')) : $t('packs.tapFlip') }}</p>
             <button v-if="reveal.flipped" class="btn" @click="closeReveal">{{ $t('packs.continue') }}</button>

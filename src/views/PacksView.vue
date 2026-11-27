@@ -239,7 +239,7 @@
           <div v-if="flipped" :key="`burst-${index}`" class="burst" :class="`r-${current.rarity}`"></div>
           <transition name="deal" mode="out-in">
             <div :key="index" class="current">
-              <F1Card :card="current" :face-down="!flipped" :is-new="flipped && current.isNew" :interactive="flipped" :zoomable="false" />
+              <F1Card :card="current" thick :face-down="!flipped" :is-new="flipped && current.isNew" :interactive="flipped" :zoomable="false" />
             </div>
           </transition>
         </div>

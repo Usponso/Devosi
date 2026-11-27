@@ -33,6 +33,7 @@
                 <F1Card
                   :key="`${card.id}-${shownSerial ?? ''}`"
                   :card="card"
+                  thick
                   :serial="shownSerial"
                   :finish="finish"
                   :interactive="false"
