@@ -108,7 +108,7 @@ const coverCard = (album) => col.byId.get(album.cover)
 const rewardText = (g) => t('album.rewardLabel', { coins: formatCoins(g.reward), packs: t('album.specialPacks', g.packs) })
 
 // Objectif Master set : pour chaque album avec finitions et pas encore en Or, son prochain
-// palier ; les albums complétés d'abord, du plus avancé au moins avancé
+// palier (complétion, Chrome ou Or) ; ceux qui se terminent bientôt d'abord, quel que soit le palier
 const GOALS = 4
 const showAllGoals = ref(false)
 const allGoals = computed(() =>
@@ -132,7 +132,8 @@ const allGoals = computed(() =>
       }
     })
     .filter(Boolean)
-    .sort((a, b) => a.locked - b.locked || b.count / b.total - a.count / a.total),
+    // Moins de cartes restantes d'abord, puis le plus avancé en proportion
+    .sort((a, b) => a.total - a.count - (b.total - b.count) || b.count / b.total - a.count / a.total),
 )
 const goals = computed(() => (showAllGoals.value ? allGoals.value : allGoals.value.slice(0, GOALS)))
 /** Palier Master set récupéré (0, 1 Chrome, 2 Or) */
