@@ -31,6 +31,7 @@
             <div class="q-name">
               {{ questLabel(q) }}
               <router-link v-if="ATELIER_KINDS.includes(q.kind) && !q.claimed && q.progress < q.target" to="/atelier" class="q-link">{{ $t('quests.atelierLink') }}</router-link>
+              <router-link v-else-if="q.kind === 'trade' && !q.claimed && q.progress < q.target" to="/echanges" class="q-link">{{ $t('quests.tradesLink') }}</router-link>
             </div>
             <div v-if="questHint(q)" class="q-hint">{{ questHint(q) }}</div>
             <span class="q-bar"><span :style="{ width: `${Math.min(1, q.progress / q.target) * 100}%` }"></span></span>
@@ -84,7 +85,7 @@ import { PICKABLE_TEAMS } from '@/data/teams'
 import { RARITY_LABEL, useCollectionStore } from '@/stores/collectionStore'
 import { economyMessage } from '@/utils/cards'
 
-const ICONS = { open: 'package', recycle: 'recycle', new: 'cards', cards: 'cards', type: 'album', rarity: 'star', craft: 'hammer', trade_up: 'gauge', upgrade: 'star', team: 'flag', decade: 'calendar' }
+const ICONS = { open: 'package', recycle: 'recycle', new: 'cards', cards: 'cards', type: 'album', rarity: 'star', craft: 'hammer', trade_up: 'gauge', upgrade: 'star', team: 'flag', decade: 'calendar', dupe: 'cards', dupe_rarity: 'star', trade: 'swap' }
 const ATELIER_KINDS = ['recycle', 'craft', 'trade_up', 'upgrade']
 
 const col = useCollectionStore()
@@ -110,13 +111,16 @@ function questLabel(q) {
     case 'recycle':
     case 'new':
     case 'cards':
+    case 'dupe':
       return t(`quests.kind.${q.kind}`, n)
+    case 'dupe_rarity': return t('quests.kind.dupe_rarity', { n, rarity: RARITY_LABEL[q.param] })
     case 'type':
       return te(`quests.type.${q.param}`) ? t(`quests.type.${q.param}`, n) : t('quests.kind.cards', n)
     case 'rarity': return t('quests.kind.rarity', { rarity: RARITY_LABEL[q.param] })
     case 'craft':
     case 'trade_up':
     case 'upgrade':
+    case 'trade':
       return t(`quests.kind.${q.kind}`)
     case 'team': return q.param ? t('quests.kind.team', { team: teamName(q.param) }) : t('quests.kind.anyTeam')
     case 'decade': {
@@ -132,6 +136,8 @@ function questHint(q) {
   if (q.claimed || q.progress >= q.target) return ''
   if (q.kind === 'team' && q.param) return t('quests.hintTeam', { team: teamName(q.param) })
   if (q.kind === 'decade') return t('quests.hintDecade')
+  if (q.kind === 'dupe' || q.kind === 'dupe_rarity') return t('quests.hintDupe')
+  if (q.kind === 'trade') return t('quests.hintTrade')
   return ''
 }
 
