@@ -273,7 +273,8 @@ const recyclable = computed(() => {
   const out = Object.fromEntries(RARITIES.map((r) => [r.id, { copies: 0, value: 0 }]))
   for (const [id, count] of col.owned) {
     const card = col.byId.get(id)
-    if (!card || count <= keep.value) continue
+    // Les cartes numérotées ne se recyclent pas (même règle que col.duplicates et le serveur)
+    if (!card || card.printRun || count <= keep.value) continue
     out[card.rarity].copies += count - keep.value
     out[card.rarity].value += (count - keep.value) * RARITY_VALUE[card.rarity].recycle
   }

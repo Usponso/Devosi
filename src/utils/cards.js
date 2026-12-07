@@ -56,3 +56,7 @@ export function describeCard(card) {
       return `${a} · ${card.sub}`
   }
 }
+
+/** Numéros d'une carte numérotée : « n° 07, 19 » (`printRun` : tirage, pour le nombre de chiffres) */
+export const serialList = (serials, printRun) =>
+  t('viewer.serialNo', { n: serials.map((n) => String(n).padStart(String(printRun).length, '0')).join(', ') })

@@ -24,7 +24,7 @@
         :aria-label="c.name"
         @click="$emit('pick', c.id)"
       >
-        <F1Card :card="c" :interactive="false" :zoomable="false" />
+        <F1Card :card="c" :serial="serialOf?.(c.id)" :interactive="false" :zoomable="false" />
         <slot name="badge" :card="c" />
       </button>
     </div>
@@ -47,6 +47,8 @@ const props = defineProps({
   type: { type: String, default: 'all' },
   limit: { type: Number, default: 40 },
   note: { type: String, default: '' },
+  // Numéro à afficher sur une carte numérotée : (id) => numéro
+  serialOf: { type: Function, default: undefined },
 })
 defineEmits(['pick', 'more', 'update:query', 'update:type'])
 const { t } = useI18n()

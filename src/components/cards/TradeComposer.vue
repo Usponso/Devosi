@@ -22,7 +22,7 @@
         </div>
         <div class="picked">
           <button v-for="c in giveCards" :key="c.id" class="picked-card" :aria-label="$t('composer.remove', { name: c.name })" @click="toggle(give, c.id)">
-            <F1Card :card="c" :interactive="false" :zoomable="false" />
+            <F1Card :card="c" :serial="mySerial(c.id)" :interactive="false" :zoomable="false" />
             <span class="remove"><Icon name="x" :size="12" /></span>
           </button>
           <span v-for="i in MAX - give.length" :key="`g${i}`" class="slot"></span>
@@ -35,9 +35,9 @@
           <input v-model="onlyTheyLack" type="checkbox" />
           {{ $t('composer.onlyTheyLack', { n: theyLackCount }) }}
         </label>
-        <CardPicker v-model:query="myQuery" v-model:type="myType" :cards="myPool" :selected="give" :limit="myLimit" :note="$t('composer.myNote')" @pick="(id) => toggle(give, id)" @more="myLimit += 40">
+        <CardPicker v-model:query="myQuery" v-model:type="myType" :cards="myPool" :selected="give" :limit="myLimit" :note="$t('composer.myNote')" :serial-of="mySerial" @pick="(id) => toggle(give, id)" @more="myLimit += 40">
           <template #badge="{ card }">
-            <span class="count mono">×{{ col.owned.get(card.id) }}</span>
+            <span class="count mono" :class="{ serials: card.printRun && col.serials.get(card.id)?.length > 1 }">{{ copiesLabel(card, col.owned.get(card.id), col.serials.get(card.id)) }}</span>
             <span v-if="theyLack(card.id)" class="count new lack">{{ $t('composer.theyLack') }}</span>
           </template>
         </CardPicker>
@@ -51,15 +51,15 @@
         </div>
         <div class="picked">
           <button v-for="c in takeCards" :key="c.id" class="picked-card" :aria-label="$t('composer.remove', { name: c.name })" @click="toggle(take, c.id)">
-            <F1Card :card="c" :interactive="false" :zoomable="false" />
+            <F1Card :card="c" :serial="theirSerial(c.id)" :interactive="false" :zoomable="false" />
             <span class="remove"><Icon name="x" :size="12" /></span>
           </button>
           <span v-for="i in MAX - take.length" :key="`t${i}`" class="slot"></span>
         </div>
         <p v-if="!theirCards" class="muted small">{{ $t('composer.loadingTheirs') }}</p>
-        <CardPicker v-else v-model:query="theirQuery" v-model:type="theirType" :cards="theirPool" :selected="take" :limit="theirLimit" :note="$t('composer.theirNote')" @pick="(id) => toggle(take, id)" @more="theirLimit += 40">
+        <CardPicker v-else v-model:query="theirQuery" v-model:type="theirType" :cards="theirPool" :selected="take" :limit="theirLimit" :note="$t('composer.theirNote')" :serial-of="theirSerial" @pick="(id) => toggle(take, id)" @more="theirLimit += 40">
           <template #badge="{ card }">
-            <span class="count mono" :class="{ single: theirCount.get(card.id) === 1 }">×{{ theirCount.get(card.id) }}</span>
+            <span class="count mono" :class="{ single: theirCount.get(card.id) === 1, serials: card.printRun && theirSerials.get(card.id)?.length > 1 }">{{ copiesLabel(card, theirCount.get(card.id), theirSerials.get(card.id)) }}</span>
             <span v-if="!col.owned.has(card.id)" class="count new">{{ $t('composer.missing') }}</span>
           </template>
         </CardPicker>
@@ -108,7 +108,7 @@ import F1Card from '@/components/cards/F1Card.vue'
 import CardPicker from '@/components/cards/CardPicker.vue'
 import { RARITY_RANK, RARITY_VALUE, useCollectionStore } from '@/stores/collectionStore'
 import { fetchFriendCards } from '@/services/collection'
-import { economyMessage } from '@/utils/cards'
+import { economyMessage, serialList } from '@/utils/cards'
 
 /** Proposition d'échange à un ami : cartes données et demandées */
 const props = defineProps({ friend: { type: String, required: true } })
@@ -168,6 +168,12 @@ const theirLimit = ref(40)
 const loadError = ref('')
 /** Nombre d'exemplaires de chaque carte chez l'ami */
 const theirCount = computed(() => new Map((theirCards.value ?? []).map((row) => [row.id, row.count])))
+const theirSerials = computed(() => new Map((theirCards.value ?? []).map((row) => [row.id, row.serials])))
+// Carte numérotée : on montre le numéro qui partirait, le plus élevé du donneur (0 : inconnu)
+const mySerial = (id) => col.serials.get(id)?.at(-1) ?? 0
+const theirSerial = (id) => theirSerials.value.get(id)?.at(-1) ?? 0
+/** « ×2 », ou les numéros possédés (« n° 07, 19 ») quand il y a plusieurs exemplaires numérotés */
+const copiesLabel = (card, count, serials) => (card.printRun && serials?.length > 1 ? serialList(serials, card.printRun) : `×${count}`)
 const theirPool = computed(() =>
   (theirCards.value ?? [])
     .map((row) => col.byId.get(row.id))
@@ -311,6 +317,8 @@ async function send() {
   background: rgb(0 0 0 / 0.7);
 }
 
+/* Numéros possédés : sous le numéro imprimé sur la carte, pour ne pas le cacher */
+.count.serials { top: 22px; max-width: calc(100% - 6px); border-radius: 8px; text-align: left; }
 .count.new { top: auto; bottom: 3px; background: var(--accent); color: var(--on-accent); }
 /* Exemplaire unique chez l'ami : moins susceptible d'être échangé */
 .count.single { color: rgba(255, 255, 255, 0.6); }

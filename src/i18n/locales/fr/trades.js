@@ -21,6 +21,7 @@ export default {
   youGet: 'Tu reçois',
   youAsk: 'Tu demandes',
   newBadge: 'Nouvelle',
+  ownedSerials: 'Déjà {list}',
   youGive: 'Tu donnes',
   last: 'Dernier',
   tabs: { received: 'Reçues', sent: 'Envoyées', history: 'Historique' },

@@ -369,7 +369,7 @@ export async function fetchTrades() {
   return rpc('my_trades')
 }
 
-/** Cartes d'un ami (hors éditions) : [{ id, count }] */
+/** Cartes d'un ami (hors éditions) : [{ id, count, serials }] (serials : numéros des cartes numérotées) */
 export const fetchFriendCards = (username) => rpc('friend_cards', { p_username: username })
 export const proposeTrade = (username, give, take) =>
   rpc('propose_trade', { p_username: username, p_give: give, p_take: take })

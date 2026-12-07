@@ -85,10 +85,11 @@
                   <div class="muted small">{{ t.direction === 'received' ? $t('trades.youGet') : $t('trades.youAsk') }}</div>
                   <div class="mini-cards">
                     <div v-for="c in cardsOf(t.direction === 'received' ? t.give : t.take)" :key="c.id" class="mini-wrap">
-                      <F1Card :card="c" :interactive="false" class="mini" />
+                      <F1Card :card="c" :serial="(t.direction === 'received' ? t.give_serials : t.take_serials)?.[c.id] ?? 0" :interactive="false" class="mini" />
                       <!-- Ce que j'en ai déjà (échanges en attente seulement) -->
                       <template v-if="t.status === 'pending'">
                         <span v-if="!col.owned.has(c.id)" class="mini-badge new">{{ $t('trades.newBadge') }}</span>
+                        <span v-else-if="c.printRun && col.serials.has(c.id)" class="mini-badge">{{ $t('trades.ownedSerials', { list: serialList(col.serials.get(c.id), c.printRun) }) }}</span>
                         <span v-else class="mini-badge mono">×{{ col.owned.get(c.id) }}</span>
                       </template>
                     </div>
@@ -99,7 +100,7 @@
                   <div class="muted small">{{ $t('trades.youGive') }}</div>
                   <div class="mini-cards">
                     <div v-for="c in cardsOf(t.direction === 'received' ? t.take : t.give)" :key="c.id" class="mini-wrap">
-                      <F1Card :card="c" :interactive="false" class="mini" />
+                      <F1Card :card="c" :serial="(t.direction === 'received' ? t.take_serials : t.give_serials)?.[c.id] ?? 0" :interactive="false" class="mini" />
                       <!-- Quantité donnée (toujours 1 exemplaire), avec l'alerte si c'est mon dernier -->
                       <template v-if="t.status === 'pending'">
                         <span v-if="(col.owned.get(c.id) ?? 0) <= 1" class="mini-badge last">×1 · {{ $t('trades.last') }}</span>
@@ -138,7 +139,7 @@ import F1Card from '@/components/cards/F1Card.vue'
 import PlayerAvatar from '@/components/cards/PlayerAvatar.vue'
 import TradeComposer from '@/components/cards/TradeComposer.vue'
 import { useCollectionStore } from '@/stores/collectionStore'
-import { economyMessage } from '@/utils/cards'
+import { economyMessage, serialList } from '@/utils/cards'
 
 const { t: tr } = useI18n()
 const TABS = ['received', 'sent', 'history'].map((id) => ({ id, label: tr(`trades.tabs.${id}`) }))

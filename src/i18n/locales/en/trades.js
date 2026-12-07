@@ -21,6 +21,7 @@ export default {
   youGet: 'You get',
   youAsk: 'You ask for',
   newBadge: 'New',
+  ownedSerials: 'Have {list}',
   youGive: 'You give',
   last: 'Last',
   tabs: { received: 'Received', sent: 'Sent', history: 'History' },

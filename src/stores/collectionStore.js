@@ -480,6 +480,7 @@ export const useCollectionStore = defineStore('collection', {
       if (error) throw Object.assign(new Error(error), { code: error })
       if (!accept) return []
       const before = new Set(this.owned.keys())
+      const mySerials = this.serials
       const [mine, profile, serials] = await Promise.all([fetchMyCards(), fetchMyProfile(), fetchMySerials()])
       this.owned = mine.owned
       this.finishes = mine.finishes
@@ -487,7 +488,12 @@ export const useCollectionStore = defineStore('collection', {
       this.serials = serials
       this.profile = profile
       this.refreshQuests()
-      return (received ?? []).map((cardId) => ({ ...this.byId.get(cardId), isNew: !before.has(cardId) }))
+      return (received ?? []).map((cardId) => ({
+        ...this.byId.get(cardId),
+        isNew: !before.has(cardId),
+        // Carte numérotée : le numéro reçu, pas un de ceux que j'avais déjà
+        serial: serials.get(cardId)?.find((n) => !mySerials.get(cardId)?.includes(n)),
+      }))
     },
 
     async loadAchievements() {
