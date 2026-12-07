@@ -2,7 +2,7 @@
   <div
     ref="root"
     class="f1card"
-    :class="[locked ? 'locked' : `r-${card.rarity}`, { 'face-down': faceDown, tilt: interactive && !locked, zoomable: canZoom, [`finish-${finish}`]: finish && !locked, edition: editionLabel, 'is-masterpiece': isMasterpiece, 'is-poster': isPoster, 'is-fullart': isFullArt, 'is-playing': isFullArt && card.type === 'playing_card', thick: edge }]"
+    :class="[locked ? 'locked' : `r-${card.rarity}`, { 'face-down': faceDown, tilt: interactive && !locked, zoomable: canZoom, [`finish-${finish}`]: finish && !locked, edition: editionLabel, 'is-masterpiece': isMasterpiece, 'is-poster': isPoster, 'is-fullart': isFullArt, 'is-event': isEvent, 'is-playing': isFullArt && card.type === 'playing_card', thick: edge }]"
     :style="locked ? null : { '--tc': card.color }"
     @pointermove="onMove"
     @pointerleave="onLeave"
@@ -44,11 +44,11 @@
           <span class="pt-foot">{{ $t('common.round', { n: card.poster.round }) }} · #{{ String(card.n).padStart(4, '0') }}</span>
           <span class="pt-rarity">{{ RARITY_LABEL[card.rarity] }}</span>
         </div>
-        <!-- Carte d'événement : illustration plein cadre, liseré givré et titre moderne -->
+        <!-- Carte d'événement : illustration plein cadre, cadre de sapin et titre moderne -->
         <div v-else-if="isEvent" class="event">
           <img :src="card.photo.url" alt="" loading="lazy" draggable="false" />
           <span class="ev-rarity">{{ RARITY_LABEL[card.rarity] }}</span>
-          <div class="ev-title">
+          <div class="ev-title" :class="{ long: card.name.length > 12, longer: card.name.length > 16 }">
             <b>{{ card.name.replace(/ \d+$/, '') }}</b>
             <span>{{ yearsLabel }} · {{ card.sub }}</span>
           </div>
@@ -747,42 +747,43 @@ function onLeave() {
   height: 100%;
   overflow: hidden;
   border-radius: inherit;
-  background: radial-gradient(circle at 50% 35%, #2b5d8f, #0a1730 75%);
+  background: #07102a;
 }
 
+/* Un peu réduite pour que le cadre ne mange pas les bords du dessin */
 .event img {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  top: 7cqw;
+  left: 3.5cqw;
+  width: 93cqw;
+  height: 130cqw;
   object-fit: cover;
 }
 
-/* Bas assombri pour le titre, et liseré givré */
+/* Bas assombri pour le titre */
 .event::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(0deg, rgb(5 12 28 / 0.92), rgb(5 12 28 / 0.55) 20%, transparent 40%);
+  background: linear-gradient(0deg, rgb(5 14 38 / 0.95), rgb(5 14 38 / 0.72) 22%, transparent 42%);
 }
 
+/* Cadre de sapin enneigé, posé par-dessus l'illustration */
 .event::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 2;
-  border-radius: inherit;
-  border: 1.6cqw solid transparent;
-  background: linear-gradient(135deg, #fff, #8fdcff 22%, #c7b6ff 42%, #fff 55%, #7fd0ff 78%, #ffc6f2) border-box;
-  mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0);
+  background: url('/cards/evenements/cadre-sapin.webp') center / 100% 100%;
 }
 
 .ev-rarity {
   position: absolute;
-  top: 5cqw;
-  right: 5cqw;
+  bottom: 3cqw;
+  left: 50%;
   z-index: 3;
+  transform: translateX(-50%);
   padding: 0.8cqw 2.6cqw;
   border-radius: 99px;
   font-size: 3cqw;
@@ -790,33 +791,38 @@ function onLeave() {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #fff;
-  background: color-mix(in srgb, var(--c) 80%, transparent);
+  background: var(--c);
+  box-shadow: 0 0.6cqw 2cqw rgb(5 12 28 / 0.5);
 }
 
 .ev-title {
   position: absolute;
   left: 7cqw;
   right: 7cqw;
-  bottom: 7cqw;
+  bottom: 13cqw;
   z-index: 3;
+  text-align: center;
   text-transform: uppercase;
 }
 
 .ev-title b {
   display: block;
   padding-top: 0.12em;
-  font-size: 14cqw;
+  font-size: 19cqw;
   font-weight: 900;
   font-style: italic;
   line-height: 1;
   letter-spacing: -0.03em;
-  background: linear-gradient(180deg, #fff 35%, #9be0ff);
+  background: linear-gradient(180deg, #fff6d8 20%, #f0cf7a 55%, #c8962c);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-.ev-title span { font-size: 3.6cqw; font-weight: 700; letter-spacing: 0.12em; color: #cfeaff; }
+/* Titres longs (« Réveillon », « Christmas Eve ») */
+.ev-title.long b { font-size: 14.5cqw; }
+.ev-title.longer b { font-size: 10.8cqw; }
+.ev-title span { display: block; margin-top: 1.6cqw; line-height: 1.2; font-size: 3.8cqw; font-weight: 700; letter-spacing: 0.12em; color: #fbe9bd; }
 
 /* ---------- Vitrail et carte à jouer : illustration en pleine carte ---------- */
 /*
@@ -1128,4 +1134,22 @@ function onLeave() {
   letter-spacing: 0.3em;
   color: rgba(255, 255, 255, 0.45);
 }
+
+/* Carte d'événement : dos en paquet cadeau, le logo gravé dans le médaillon doré */
+.is-event .back {
+  border: none;
+  background: url('/cards/evenements/dos-noel.jpg') center / cover;
+}
+
+.is-event .back-body { gap: 0.5cqw; }
+
+.is-event .back-logo,
+.is-event .back-sub {
+  color: #6b4708;
+  text-shadow: 0 0.35cqw 0.2cqw rgb(255 243 196 / 0.85), 0 -0.2cqw 0.2cqw rgb(60 36 0 / 0.5);
+}
+
+.is-event .back-logo { font-size: 12.5cqw; line-height: 1.1; }
+.is-event .back-logo span { color: #a30d1f; }
+.is-event .back-sub { font-size: 3.3cqw; line-height: 1.3; letter-spacing: 0.24em; }
 </style>

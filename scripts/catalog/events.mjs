@@ -24,6 +24,18 @@ export const eventCards = () => [
     quote: null,
     photo: { url: '/cards/evenements/noel-2026.jpg' },
   },
+  {
+    id: 'n-2026-24',
+    type: 'event',
+    rarity: 'epic',
+    name: 'Réveillon 2026',
+    sub: 'Noël au paddock',
+    years: [2026, 2026],
+    color: '#C77DFF',
+    text: "Cachée dans la case 24 du calendrier de l'avent 2026 : elle ne se trouve dans aucun pack, seulement par échange une fois Noël passé.",
+    quote: null,
+    photo: { url: '/cards/evenements/reveillon-2026.jpg' },
+  },
 ]
 
 // Lancement direct : remplace les cartes d'événement dans le catalogue existant, puis régénère le seed

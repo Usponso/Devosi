@@ -143,6 +143,11 @@ const EVENTS = {
     sub: 'Christmas in the paddock',
     text: 'Hidden behind the last door of the 2026 advent calendar: not found in any pack, only through trades once Christmas is over.',
   },
+  'n-2026-24': {
+    name: 'Christmas Eve 2026',
+    sub: 'Christmas in the paddock',
+    text: 'Hidden behind door 24 of the 2026 advent calendar: not found in any pack, only through trades once Christmas is over.',
+  },
 }
 
 /** Textes anglais d'une carte (seulement les champs qui changent), ou null */
