@@ -2285,7 +2285,8 @@ insert into public.cards (id, type, rarity, team, year, print_run) values
 ('j-suzuka','playing_card','legendary',null,2000,null),
 ('j-raikkonen','playing_card','epic',null,2001,null),
 ('j-wolff','playing_card','epic',null,2014,null),
-('j-leclerc','playing_card','epic',null,2018,null)
+('j-leclerc','playing_card','epic',null,2018,null),
+('n-2026','event','epic',null,2026,null)
 on conflict (id) do update set type = excluded.type, rarity = excluded.rarity, team = excluded.team, year = excluded.year, print_run = excluded.print_run;
 
 insert into public.albums (id, reward) values

@@ -37,6 +37,7 @@
       </section>
 
       <InstallBanner />
+      <ChristmasGift link />
       <PacksWidget />
       <PredictionWidget />
       <FantasyWidget />
@@ -219,6 +220,7 @@ import TeammateDuel from '@/components/TeammateDuel.vue'
 import LineChart from '@/components/charts/LineChart.vue'
 import FormStrip from '@/components/charts/FormStrip.vue'
 import CarImage from '@/components/CarImage.vue'
+import ChristmasGift from '@/components/cards/ChristmasGift.vue'
 import PacksWidget from '@/components/cards/PacksWidget.vue'
 import InstallBanner from '@/components/InstallBanner.vue'
 import PredictionWidget from '@/components/cards/PredictionWidget.vue'

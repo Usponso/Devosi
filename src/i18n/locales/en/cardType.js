@@ -7,4 +7,5 @@ export default {
   poster: 'Poster',
   stained_glass: 'Stained glass',
   playing_card: 'Playing card',
+  event: 'Event',
 }

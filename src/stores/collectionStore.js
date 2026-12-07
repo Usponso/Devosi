@@ -15,6 +15,7 @@ import {
   buyGpPack,
   claimLoginStreak,
   openMysteryCard,
+  claimChristmasGift,
   buyPack,
   claimPrediction,
   fetchEditionCards,
@@ -98,6 +99,7 @@ export const CARD_TYPES = [
   'poster',
   'stained_glass',
   'playing_card',
+  'event',
 ].map((id) => ({ id, label: t(`cardTypes.${id}`) }))
 export const TYPE_LABEL = Object.fromEntries(CARD_TYPES.map(({ id }) => [id, t(`cardType.${id}`)]))
 /** Vitraux numérotés : chances par pack (public._gp_setting('glass_odds'), en pour mille) */
@@ -581,6 +583,15 @@ export const useCollectionStore = defineStore('collection', {
       const { status, ...reward } = await claimLoginStreak()
       this.setStatus(status)
       return reward
+    },
+
+    /** Déballe le cadeau de Noël : { packs, special, card } (card : carte du catalogue, ou null) */
+    async claimChristmasGift() {
+      const { status, card, ...gift } = await claimChristmasGift()
+      this.setStatus(status)
+      const won = card ? this.addCard(card) : null
+      this.refreshQuests()
+      return { ...gift, card: won }
     },
 
     /** Carte mystère : renvoie les 3 cartes tirées (catalogue) et l'emplacement gagné */

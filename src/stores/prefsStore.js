@@ -11,7 +11,7 @@ function load() {
   }
 }
 
-/** Préférences utilisateur persistées (écurie favorite, sons) */
+/** Préférences utilisateur persistées (écurie favorite, sons, neige) */
 export const usePrefsStore = defineStore('prefs', {
   state: () => {
     const saved = load()
@@ -21,6 +21,8 @@ export const usePrefsStore = defineStore('prefs', {
       pickerOpen: !saved.favoriteTeamId && !saved.skipped,
       skipped: Boolean(saved.skipped),
       soundOn: saved.soundOn ?? true,
+      // Neige du décor de Noël
+      snowOn: saved.snowOn ?? true,
     }
   },
 
@@ -46,11 +48,16 @@ export const usePrefsStore = defineStore('prefs', {
       this.persist()
     },
 
+    toggleSnow() {
+      this.snowOn = !this.snowOn
+      this.persist()
+    },
+
     persist() {
       try {
         localStorage.setItem(
           STORAGE_KEY,
-          JSON.stringify({ favoriteTeamId: this.favoriteTeamId, skipped: this.skipped, soundOn: this.soundOn }),
+          JSON.stringify({ favoriteTeamId: this.favoriteTeamId, skipped: this.skipped, soundOn: this.soundOn, snowOn: this.snowOn }),
         )
       } catch {
         /* localStorage indisponible : préférence non conservée */

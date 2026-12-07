@@ -37,11 +37,16 @@
     <span class="lang-switch">
       <button v-for="l in LOCALES" :key="l" class="lang" :class="{ on: l === $i18n.locale }" :aria-pressed="l === $i18n.locale" @click="switchLocale(l)">{{ l.toUpperCase() }}</button>
     </span>
+    <button v-if="decor" class="snow-switch" :aria-pressed="prefs.snowOn" @click="prefs.toggleSnow()">
+      <Icon name="snowflake" :size="13" /> {{ prefs.snowOn ? $t('christmas.snowOff') : $t('christmas.snowOn') }}
+    </button>
   </footer>
 
   <MobileTabBar />
   <TeamPicker />
   <CardViewer />
+  <!-- Décor de Noël -->
+  <Snowfall v-if="decor && prefs.snowOn" />
 </template>
 
 <script setup>
@@ -50,16 +55,22 @@ import { useRoute } from 'vue-router'
 import AppHeader from '@/components/AppHeader.vue'
 import MobileTabBar from '@/components/MobileTabBar.vue'
 import LiveTicker from '@/components/LiveTicker.vue'
+import Snowfall from '@/components/Snowfall.vue'
 import TeamPicker from '@/components/TeamPicker.vue'
 import CardViewer from '@/components/cards/CardViewer.vue'
 import CardsNav from '@/components/cards/CardsNav.vue'
 import { CARDS_PATHS } from '@/components/navItems'
+import Icon from '@/components/Icon.vue'
+import { usePrefsStore } from '@/stores/prefsStore'
+import { useChristmas } from '@/composables/useChristmas'
 import { useF1Store } from '@/stores/f1Store'
 import { useTeamTheme } from '@/composables/useTeamTheme'
 import { onRevalidate } from '@/services/http'
 import { LOCALES, setLocale, locale } from '@/i18n'
 
 const store = useF1Store()
+const prefs = usePrefsStore()
+const { decor } = useChristmas()
 useTeamTheme()
 
 /** Choix de la langue (rechargement : certaines données sont mises en forme au chargement) */
@@ -133,6 +144,22 @@ onUnmounted(() => {
 .lang.on {
   color: var(--text);
   background: var(--surface-2);
+}
+
+.snow-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 8px;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: transparent;
+  vertical-align: middle;
+  cursor: pointer;
 }
 
 .global-loader {

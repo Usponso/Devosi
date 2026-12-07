@@ -19,6 +19,7 @@ import { writeSeed } from './catalog/seed.mjs'
 import { gpNameFr } from './catalog/gp-names.mjs'
 import { MASTERPIECE_ALBUM, masterpieceCards } from './catalog/masterpieces.mjs'
 import { posterCards } from './catalog/posters.mjs'
+import { eventCards } from './catalog/events.mjs'
 import { seriesAlbums, seriesCards } from './catalog/series.mjs'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
@@ -706,10 +707,12 @@ cards.push(...masterpieceCards(ROOT, cards))
 cards.push(...posterCards(ROOT))
 // Vitraux numérotés et jeu de cartes (scripts/catalog/series.mjs)
 cards.push(...seriesCards())
+// Cartes d'événement : Noël (scripts/catalog/events.mjs)
+cards.push(...eventCards())
 
 // Numérotation : moments, pilotes, écuries, Grands Prix, chacun par ordre chronologique,
 // puis les séries ajoutées après coup (Chefs-d'œuvre, Affiches, Vitraux, Jeu) : les numéros existants ne bougent pas
-const TYPE_ORDER = { moment: 0, driver: 1, team: 2, gp: 3, masterpiece: 4, poster: 5, stained_glass: 6, playing_card: 7 }
+const TYPE_ORDER = { moment: 0, driver: 1, team: 2, gp: 3, masterpiece: 4, poster: 5, stained_glass: 6, playing_card: 7, event: 8 }
 cards.sort((a, b) => TYPE_ORDER[a.type] - TYPE_ORDER[b.type] || (a.years?.[0] ?? 0) - (b.years?.[0] ?? 0) || a.id.localeCompare(b.id))
 cards.forEach((c, i) => (c.n = i + 1))
 

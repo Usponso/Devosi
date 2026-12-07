@@ -25,4 +25,6 @@ export default {
   oneIn: '1 carte sur {n} environ',
   titles: 'Titres',
   round: 'Manche',
+  creditEvent: 'Illustration originale de la collection Devosi',
+  eventOnly: 'Offerte pendant l’événement, jamais en pack',
 }

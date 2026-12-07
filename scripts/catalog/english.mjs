@@ -137,6 +137,14 @@ function albumEn(a) {
   return null
 }
 
+const EVENTS = {
+  'n-2026': {
+    name: 'Christmas 2026',
+    sub: 'Christmas in the paddock',
+    text: 'A gift left under the tree on 25 and 26 December 2026: not found in any pack, only through trades once Christmas is over.',
+  },
+}
+
 /** Textes anglais d'une carte (seulement les champs qui changent), ou null */
 function cardEn(c) {
   switch (c.type) {
@@ -155,6 +163,8 @@ function cardEn(c) {
     }
     case 'playing_card':
       return PLAYING[c.id] ? { sub: playingSub(c.sub), text: PLAYING[c.id] } : null
+    case 'event':
+      return EVENTS[c.id] ?? null
     case 'poster':
       return {
         text: `Vintage poster for round ${c.poster.round} of the ${c.poster.date.slice(0, 4)} season, in ${c.sub}: found in the GP pack of its weekend, then only through trades.`,
@@ -171,7 +181,7 @@ export function englishOverlay(catalog) {
   for (const c of catalog.cards) {
     const en = cardEn(c)
     if (en) cards[c.id] = en
-    else if (['moment', 'masterpiece', 'stained_glass', 'playing_card'].includes(c.type)) missing.push(c.id)
+    else if (['moment', 'masterpiece', 'stained_glass', 'playing_card', 'event'].includes(c.type)) missing.push(c.id)
   }
   const albums = {}
   for (const a of catalog.albums) {

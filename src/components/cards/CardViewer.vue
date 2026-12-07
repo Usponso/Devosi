@@ -131,6 +131,7 @@
 
           <p v-if="card.type === 'masterpiece'" class="credit muted">{{ $t('viewer.creditPainting') }}</p>
           <p v-else-if="card.type === 'poster'" class="credit muted">{{ $t('viewer.creditPoster') }}</p>
+          <p v-else-if="card.type === 'event'" class="credit muted">{{ $t('viewer.creditEvent') }}</p>
           <p v-else-if="card.type === 'stained_glass'" class="credit muted">{{ $t('viewer.creditGlass') }}</p>
           <p v-else-if="card.type === 'playing_card'" class="credit muted">{{ $t('viewer.creditPlaying') }}</p>
           <p v-else-if="card.photo" class="credit muted">
@@ -201,6 +202,7 @@ const shownSerial = computed(() => mySerials.value[copy.value])
 
 const rarityOdds = computed(() => {
   if (card.value?.printRun) return t('viewer.numbered')
+  if (card.value?.type === 'event') return t('viewer.eventOnly')
   const r = RARITIES.find((x) => x.id === card.value?.rarity)
   if (!r) return ''
   const n = Math.round(100 / r.odds)

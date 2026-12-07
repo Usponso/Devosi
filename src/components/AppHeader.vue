@@ -2,6 +2,12 @@
   <header class="header" :class="{ scrolled }">
     <div class="container header-inner">
       <router-link to="/" class="logo" :aria-label="$t('nav.homeLink')">
+        <!-- Décor de Noël : bonnet sur le logo, guirlande sous l'en-tête -->
+        <svg v-if="decor" class="hat" viewBox="0 0 30 24" aria-hidden="true">
+          <path d="M5 18C7 8 13 2 20 4c4 1 6 5 7 9-3-3-5-3-6-2l3 7z" fill="#e01b24" />
+          <rect x="2" y="16.5" width="24" height="6" rx="3" fill="#fff" />
+          <circle cx="27" cy="14" r="3" fill="#fff" />
+        </svg>
         <span class="logo-d">D</span>evosi
         <span class="logo-stripe" aria-hidden="true"></span>
       </router-link>
@@ -44,6 +50,7 @@
         <AccountMenu />
       </div>
     </div>
+    <div v-if="decor" class="garland" aria-hidden="true"><i v-for="i in 28" :key="i"></i></div>
   </header>
 </template>
 
@@ -57,12 +64,14 @@ import { NAV_ITEMS, isNavActive } from './navItems'
 import { useF1Store } from '@/stores/f1Store'
 import { usePrefsStore } from '@/stores/prefsStore'
 import { usePackBadge } from '@/composables/usePackBadge'
+import { useChristmas } from '@/composables/useChristmas'
 import { useCollectionStore } from '@/stores/collectionStore'
 
 const { t } = useI18n()
 const store = useF1Store()
 const prefs = usePrefsStore()
 const packBadge = usePackBadge()
+const { decor } = useChristmas()
 const col = useCollectionStore()
 const route = useRoute()
 const router = useRouter()
@@ -130,6 +139,45 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
 }
 
 .logo-d { color: var(--accent); }
+
+.hat {
+  position: absolute;
+  top: -13px;
+  left: -8px;
+  width: 23px;
+  height: 18px;
+  transform: rotate(-14deg);
+}
+
+/* Petites ampoules le long du bord bas de l'en-tête */
+.garland {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  display: flex;
+  justify-content: space-around;
+  overflow: hidden;
+  border-top: 1px solid rgb(47 158 95 / 0.7);
+  pointer-events: none;
+}
+
+.garland i {
+  --b: #ff4d4d;
+  flex: none;
+  width: 5px;
+  height: 7px;
+  border-radius: 40% 40% 50% 50%;
+  background: var(--b);
+  box-shadow: 0 0 6px var(--b);
+  animation: twinkle 1.6s ease-in-out infinite alternate;
+}
+
+.garland i:nth-child(4n + 2) { --b: #ffd65a; animation-delay: -0.4s; }
+.garland i:nth-child(4n + 3) { --b: #3ecf8e; animation-delay: -0.8s; }
+.garland i:nth-child(4n) { --b: #5ad1ff; animation-delay: -1.2s; }
+
+@keyframes twinkle { to { opacity: 0.3; } }
 
 .logo-stripe {
   position: absolute;
@@ -261,7 +309,7 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nav-link.featured, .featured-label, .nav-badge { animation: none; }
+  .nav-link.featured, .featured-label, .nav-badge, .garland i { animation: none; }
 }
 
 .header-tools {
@@ -339,5 +387,10 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
 @media (max-width: 420px) {
   .team-chip-name { display: none; }
   .team-chip { padding: 9px; }
+}
+
+@media (max-width: 640px) {
+  .garland i:nth-child(2n) { display: none; }
+  .garland i:nth-child(4n + 1) { --b: #ffd65a; }
 }
 </style>

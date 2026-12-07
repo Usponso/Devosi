@@ -44,6 +44,15 @@
           <span class="pt-foot">{{ $t('common.round', { n: card.poster.round }) }} · #{{ String(card.n).padStart(4, '0') }}</span>
           <span class="pt-rarity">{{ RARITY_LABEL[card.rarity] }}</span>
         </div>
+        <!-- Carte d'événement : illustration plein cadre, liseré givré et titre moderne -->
+        <div v-else-if="isEvent" class="event">
+          <img :src="card.photo.url" alt="" loading="lazy" draggable="false" />
+          <span class="ev-rarity">{{ RARITY_LABEL[card.rarity] }}</span>
+          <div class="ev-title">
+            <b>{{ card.name.replace(/ \d+$/, '') }}</b>
+            <span>{{ yearsLabel }} · {{ card.sub }}</span>
+          </div>
+        </div>
         <!-- Vitrail et carte à jouer : l'illustration contient déjà son cadre et son titre -->
         <div v-else-if="isFullArt" class="fullart" :class="`fa-${card.type}`">
           <img class="fa-art" :src="card.photo.url" alt="" loading="lazy" draggable="false" />
@@ -95,7 +104,7 @@
         <div v-if="finish && !locked" class="sheen"></div>
         <span v-if="isNew" class="new">{{ $t('f1card.new') }}</span>
         <!-- Exemplaires : dans le pied des cartes classiques, sur l'image pour les séries pleine carte -->
-        <span v-if="count > 1 && (isMasterpiece || isPoster || isFullArt)" class="count">×{{ count }}</span>
+        <span v-if="count > 1 && (isMasterpiece || isPoster || isFullArt || isEvent)" class="count">×{{ count }}</span>
       </div>
 
       <!-- Verso -->
@@ -164,6 +173,7 @@ const holo = computed(() => ['epic', 'legendary', 'mythic'].includes(props.card.
 
 const isMasterpiece = computed(() => !props.locked && props.card.type === 'masterpiece')
 const isPoster = computed(() => !props.locked && props.card.type === 'poster')
+const isEvent = computed(() => !props.locked && props.card.type === 'event')
 const isFullArt = computed(() => !props.locked && ['stained_glass', 'playing_card'].includes(props.card.type))
 const BACKS = { stained_glass: '/cards/vitraux/dos.jpg', playing_card: '/cards/jeu/dos.jpg' }
 const specialBack = computed(() => (isFullArt.value ? BACKS[props.card.type] : null))
@@ -730,6 +740,83 @@ function onLeave() {
   text-transform: uppercase;
   color: #b9a46a;
 }
+
+/* ---------- Carte d'événement ---------- */
+.event {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  background: radial-gradient(circle at 50% 35%, #2b5d8f, #0a1730 75%);
+}
+
+.event img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Bas assombri pour le titre, et liseré givré */
+.event::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(0deg, rgb(5 12 28 / 0.92), rgb(5 12 28 / 0.55) 20%, transparent 40%);
+}
+
+.event::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  border: 1.6cqw solid transparent;
+  background: linear-gradient(135deg, #fff, #8fdcff 22%, #c7b6ff 42%, #fff 55%, #7fd0ff 78%, #ffc6f2) border-box;
+  mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0);
+}
+
+.ev-rarity {
+  position: absolute;
+  top: 5cqw;
+  right: 5cqw;
+  z-index: 3;
+  padding: 0.8cqw 2.6cqw;
+  border-radius: 99px;
+  font-size: 3cqw;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #fff;
+  background: color-mix(in srgb, var(--c) 80%, transparent);
+}
+
+.ev-title {
+  position: absolute;
+  left: 7cqw;
+  right: 7cqw;
+  bottom: 7cqw;
+  z-index: 3;
+  text-transform: uppercase;
+}
+
+.ev-title b {
+  display: block;
+  padding-top: 0.12em;
+  font-size: 14cqw;
+  font-weight: 900;
+  font-style: italic;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  background: linear-gradient(180deg, #fff 35%, #9be0ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ev-title span { font-size: 3.6cqw; font-weight: 700; letter-spacing: 0.12em; color: #cfeaff; }
 
 /* ---------- Vitrail et carte à jouer : illustration en pleine carte ---------- */
 /*

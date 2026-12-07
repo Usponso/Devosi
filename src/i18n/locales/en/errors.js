@@ -54,4 +54,7 @@ export default {
   NOT_OWNED: 'One of these cards is no longer in your collection.',
   GENERIC: 'Something went wrong, try again.',
   TITLE_STYLE_LOCKED: "This title style isn't unlocked yet.",
+  EVENT_NOT_CRAFTABLE: "Event cards can't be crafted.",
+  NO_GIFT: 'No present to unwrap today.',
+  GIFT_OPENED: 'Present already unwrapped.',
 }

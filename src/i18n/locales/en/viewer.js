@@ -25,4 +25,6 @@ export default {
   oneIn: 'about 1 card in {n}',
   titles: 'Titles',
   round: 'Round',
+  creditEvent: 'Original artwork from the Devosi collection',
+  eventOnly: 'Given during the event, never in packs',
 }

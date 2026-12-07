@@ -7,4 +7,5 @@ export default {
   poster: 'Affiche',
   stained_glass: 'Vitrail',
   playing_card: 'Carte à jouer',
+  event: 'Événement',
 }
