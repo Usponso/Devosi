@@ -20,13 +20,13 @@
 <script setup>
 import { computed } from 'vue'
 import { useCollectionStore } from '@/stores/collectionStore'
-import { useChristmas } from '@/composables/useChristmas'
+import { useHolidays } from '@/composables/useHolidays'
 
 /** Bandeau du calendrier de l'avent (accueil et page Packs), visible aussi sans session */
 const BULBS = [[32, 24, '#ff5a5a'], [26, 38, '#ffd65a'], [39, 42, '#5ad1ff'], [22, 56, '#ff5a5a'], [34, 58, '#ffd65a'], [46, 62, '#ff4fd8']]
 
 const col = useCollectionStore()
-const { advent } = useChristmas()
+const { advent } = useHolidays()
 const state = computed(() => {
   if (!col.status?.advent) return 'invite'
   if (col.adventReady) return 'toOpen'

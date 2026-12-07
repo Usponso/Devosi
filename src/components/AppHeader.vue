@@ -2,11 +2,16 @@
   <header class="header" :class="{ scrolled }">
     <div class="container header-inner">
       <router-link to="/" class="logo" :aria-label="$t('nav.homeLink')">
-        <!-- Décor de Noël : bonnet sur le logo, guirlande sous l'en-tête -->
-        <svg v-if="decor" class="hat" viewBox="0 0 30 24" aria-hidden="true">
+        <!-- Décor des fêtes : bonnet ou chapeau pointu sur le logo, guirlande sous l'en-tête -->
+        <svg v-if="theme === 'christmas'" class="hat" viewBox="0 0 30 24" aria-hidden="true">
           <path d="M5 18C7 8 13 2 20 4c4 1 6 5 7 9-3-3-5-3-6-2l3 7z" fill="#e01b24" />
           <rect x="2" y="16.5" width="24" height="6" rx="3" fill="#fff" />
           <circle cx="27" cy="14" r="3" fill="#fff" />
+        </svg>
+        <svg v-else-if="theme === 'newyear'" class="hat party" viewBox="0 0 24 28" aria-hidden="true">
+          <path d="M12 4 21 25Q12 29 3 25z" fill="#e8c15a" />
+          <path d="m9.5 10 6.5 3M7 16l11 4M4.5 22l8 4" stroke="#7a1020" stroke-width="2.2" />
+          <circle cx="12" cy="4" r="3.5" fill="#fff3c4" />
         </svg>
         <span class="logo-d">D</span>evosi
         <span class="logo-stripe" aria-hidden="true"></span>
@@ -50,7 +55,7 @@
         <AccountMenu />
       </div>
     </div>
-    <div v-if="decor" class="garland" aria-hidden="true"><i v-for="i in 28" :key="i"></i></div>
+    <div v-if="theme" class="garland" :class="theme" aria-hidden="true"><i v-for="i in 28" :key="i"></i></div>
   </header>
 </template>
 
@@ -64,14 +69,14 @@ import { NAV_ITEMS, isNavActive } from './navItems'
 import { useF1Store } from '@/stores/f1Store'
 import { usePrefsStore } from '@/stores/prefsStore'
 import { usePackBadge } from '@/composables/usePackBadge'
-import { useChristmas } from '@/composables/useChristmas'
+import { useHolidays } from '@/composables/useHolidays'
 import { useCollectionStore } from '@/stores/collectionStore'
 
 const { t } = useI18n()
 const store = useF1Store()
 const prefs = usePrefsStore()
 const packBadge = usePackBadge()
-const { decor } = useChristmas()
+const { theme } = useHolidays()
 const col = useCollectionStore()
 const route = useRoute()
 const router = useRouter()
@@ -149,6 +154,9 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
   transform: rotate(-14deg);
 }
 
+/* Nouvel An : chapeau pointu */
+.hat.party { top: -15px; left: -5px; width: 17px; height: 20px; transform: rotate(-18deg); }
+
 /* Petites ampoules le long du bord bas de l'en-tête */
 .garland {
   position: absolute;
@@ -176,6 +184,12 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
 .garland i:nth-child(4n + 2) { --b: #ffd65a; animation-delay: -0.4s; }
 .garland i:nth-child(4n + 3) { --b: #3ecf8e; animation-delay: -0.8s; }
 .garland i:nth-child(4n) { --b: #5ad1ff; animation-delay: -1.2s; }
+
+/* Nouvel An : or et argent */
+.garland.newyear { border-top-color: rgb(232 193 90 / 0.7); }
+.garland.newyear i { --b: #ffd65a; }
+.garland.newyear i:nth-child(3n) { --b: #e6ebf2; }
+.garland.newyear i:nth-child(5n) { --b: #fff3c4; }
 
 @keyframes twinkle { to { opacity: 0.3; } }
 

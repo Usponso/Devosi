@@ -21,7 +21,7 @@ export const usePrefsStore = defineStore('prefs', {
       pickerOpen: !saved.favoriteTeamId && !saved.skipped,
       skipped: Boolean(saved.skipped),
       soundOn: saved.soundOn ?? true,
-      // Neige du décor de Noël
+      // Neige de Noël et confettis du Nouvel An
       snowOn: saved.snowOn ?? true,
     }
   },

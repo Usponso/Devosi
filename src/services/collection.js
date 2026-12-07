@@ -299,6 +299,8 @@ export const buyGpPack = () => rpc('buy_gp_pack')
 
 /** Série de connexion : { day, coins, pack, streak, jokers_used, status } — erreur `ALREADY_CLAIMED` */
 export const claimLoginStreak = () => rpc('claim_login_streak')
+/** Cadeau du Nouvel An : { coins, packs, special, card, status } — erreurs `NO_GIFT`, `NEW_YEAR_OPENED` */
+export const claimNewYearGift = () => rpc('claim_new_year_gift')
 /** Case du calendrier de l'avent : { day, coins, packs, special, card, status } — erreurs `DOOR_CLOSED`, `GIFT_OPENED` */
 export const openAdventDoor = (day) => rpc('open_advent_door', { p_day: day })
 /** Carte mystère du jour (emplacement 0 à 2) : { cards, slot, card, status } — erreur `ALREADY_CLAIMED` */

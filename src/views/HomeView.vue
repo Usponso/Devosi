@@ -38,6 +38,7 @@
 
       <InstallBanner />
       <AdventBanner />
+      <NewYearBanner link />
       <PacksWidget />
       <PredictionWidget />
       <FantasyWidget />
@@ -221,6 +222,7 @@ import LineChart from '@/components/charts/LineChart.vue'
 import FormStrip from '@/components/charts/FormStrip.vue'
 import CarImage from '@/components/CarImage.vue'
 import AdventBanner from '@/components/cards/AdventBanner.vue'
+import NewYearBanner from '@/components/cards/NewYearBanner.vue'
 import PacksWidget from '@/components/cards/PacksWidget.vue'
 import InstallBanner from '@/components/InstallBanner.vue'
 import PredictionWidget from '@/components/cards/PredictionWidget.vue'

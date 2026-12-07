@@ -19,7 +19,10 @@
     </header>
 
     <div class="container">
-      <AdventBanner v-if="col.ready && stage === 'idle' && !col.welcomeAvailable" />
+      <template v-if="col.ready && stage === 'idle' && !col.welcomeAvailable">
+        <AdventBanner />
+        <NewYearBanner />
+      </template>
       <!-- Rendez-vous du jour : série de connexion et carte mystère -->
       <DailyPanel v-if="col.ready && stage === 'idle' && !col.welcomeAvailable" />
 
@@ -298,6 +301,7 @@ import F1Card from '@/components/cards/F1Card.vue'
 import ProfileEditor from '@/components/cards/ProfileEditor.vue'
 import GpPack from '@/components/cards/GpPack.vue'
 import AdventBanner from '@/components/cards/AdventBanner.vue'
+import NewYearBanner from '@/components/cards/NewYearBanner.vue'
 import DailyPanel from '@/components/cards/DailyPanel.vue'
 import NotificationsInvite from '@/components/NotificationsInvite.vue'
 import { GLASS_PACKS, RARITIES, RARITY_LABEL, RARITY_RANK, packChance, useCollectionStore } from '@/stores/collectionStore'

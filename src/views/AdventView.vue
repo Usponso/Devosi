@@ -54,16 +54,7 @@
 
     <!-- Case avec une carte : à retourner -->
     <transition name="fade">
-      <div v-if="reveal" class="door-reveal" role="dialog" aria-modal="true" :aria-label="$t('christmas.door', { n: reveal.day })" @click.self="closeReveal">
-        <div class="reveal-box">
-          <div class="eyebrow">{{ $t('christmas.door', { n: reveal.day }) }}</div>
-          <button class="reveal-card" :aria-label="reveal.flipped ? reveal.card.name : $t('atelier.flip')" @click="reveal.flipped = true">
-            <F1Card :card="reveal.card" thick :zoomable="false" :face-down="!reveal.flipped" :is-new="reveal.flipped && reveal.card.isNew" />
-          </button>
-          <p class="muted">{{ reveal.flipped ? giftText(reveal) || (reveal.card.isNew ? $t('atelier.newCard') : $t('atelier.duplicate')) : $t('packs.tapFlip') }}</p>
-          <button v-if="reveal.flipped" class="btn" @click="closeReveal">{{ $t('packs.continue') }}</button>
-        </div>
-      </div>
+      <GiftReveal v-if="reveal" :title="$t('christmas.door', { n: reveal.day })" :card="reveal.card" :text="giftText(reveal)" @close="reveal = null" />
     </transition>
   </div>
 </template>
@@ -72,17 +63,17 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Icon from '@/components/Icon.vue'
-import F1Card from '@/components/cards/F1Card.vue'
+import GiftReveal from '@/components/cards/GiftReveal.vue'
 import { useCardViewer } from '@/composables/useCardViewer'
-import { useChristmas } from '@/composables/useChristmas'
+import { useHolidays } from '@/composables/useHolidays'
 import { useCollectionStore } from '@/stores/collectionStore'
-import { economyMessage, formatCoins } from '@/utils/cards'
+import { economyMessage, giftText } from '@/utils/cards'
 
 /** Calendrier de l'avent : le serveur fixe le jour et n'envoie que le contenu des cases ouvertes */
 const col = useCollectionStore()
 const viewer = useCardViewer()
 const { t } = useI18n()
-const { today } = useChristmas()
+const { today } = useHolidays()
 
 const advent = computed(() => col.status?.advent ?? null)
 const opened = computed(() => new Map((advent.value?.doors ?? []).map((d) => [d.day, d])))
@@ -93,17 +84,6 @@ const message = ref('')
 const messageError = ref(false)
 const wonPacks = ref(false)
 const reveal = ref(null)
-
-/** « +3 packs · +1 pack spécial » (la carte est montrée à part) */
-const giftText = (g) =>
-  [
-    g.coins && t('common.coins', { n: formatCoins(g.coins) }, g.coins),
-    g.packs && t('christmas.packs', g.packs),
-    g.special && t('christmas.special', g.special),
-  ]
-    .filter(Boolean)
-    .map((s) => `+${s}`)
-    .join(' · ')
 
 function doorLabel(d) {
   if (opened.value.has(d)) return t('christmas.door', { n: d })
@@ -127,7 +107,7 @@ async function open(d) {
     const gift = await col.openAdventDoor(d)
     if (gift.packs || gift.special) wonPacks.value = true
     message.value = gift.card ? '' : `${t('christmas.won', { n: d })} ${giftText(gift)}`
-    if (gift.card) reveal.value = { ...gift, flipped: false }
+    if (gift.card) reveal.value = gift
   } catch (err) {
     messageError.value = true
     message.value = economyMessage(err)
@@ -136,10 +116,6 @@ async function open(d) {
   } finally {
     busy.value = false
   }
-}
-
-function closeReveal() {
-  if (reveal.value?.flipped) reveal.value = null
 }
 
 // Minuit passé avec la page ouverte : la nouvelle case devient ouvrable
@@ -248,23 +224,8 @@ onMounted(() => {
 
 @keyframes ready { to { box-shadow: 0 0 18px rgb(255 233 160 / 0.75); } }
 
-.door-reveal {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: rgb(5 8 18 / 0.9);
-}
-
-.reveal-box { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
-.reveal-card { width: min(270px, 70vw); padding: 0; border: 0; background: none; cursor: pointer; animation: pop 0.6s var(--ease) both; }
-
-@keyframes pop { from { opacity: 0; transform: scale(0.5) translateY(40px); } }
-
 @media (prefers-reduced-motion: reduce) {
-  .door.ready .leaf, .reveal-card { animation: none; }
+  .door.ready .leaf { animation: none; }
   .leaf { transition: none; }
 }
 </style>

@@ -37,16 +37,18 @@
     <span class="lang-switch">
       <button v-for="l in LOCALES" :key="l" class="lang" :class="{ on: l === $i18n.locale }" :aria-pressed="l === $i18n.locale" @click="switchLocale(l)">{{ l.toUpperCase() }}</button>
     </span>
-    <button v-if="decor" class="snow-switch" :aria-pressed="prefs.snowOn" @click="prefs.toggleSnow()">
-      <Icon name="snowflake" :size="13" /> {{ prefs.snowOn ? $t('christmas.snowOff') : $t('christmas.snowOn') }}
+    <button v-if="theme" class="snow-switch" :aria-pressed="prefs.snowOn" @click="prefs.toggleSnow()">
+      <Icon :name="theme === 'christmas' ? 'snowflake' : 'star'" :size="13" />
+      {{ theme === 'christmas' ? $t(prefs.snowOn ? 'christmas.snowOff' : 'christmas.snowOn') : $t(prefs.snowOn ? 'newYear.confettiOff' : 'newYear.confettiOn') }}
     </button>
   </footer>
 
   <MobileTabBar />
   <TeamPicker />
   <CardViewer />
-  <!-- Décor de Noël -->
-  <Snowfall v-if="decor && prefs.snowOn" />
+  <!-- Décor des fêtes : neige à Noël, confettis et feux d'artifice au Nouvel An -->
+  <Snowfall v-if="theme === 'christmas' && prefs.snowOn" />
+  <Fireworks v-if="theme === 'newyear' && prefs.snowOn" />
 </template>
 
 <script setup>
@@ -55,6 +57,7 @@ import { useRoute } from 'vue-router'
 import AppHeader from '@/components/AppHeader.vue'
 import MobileTabBar from '@/components/MobileTabBar.vue'
 import LiveTicker from '@/components/LiveTicker.vue'
+import Fireworks from '@/components/Fireworks.vue'
 import Snowfall from '@/components/Snowfall.vue'
 import TeamPicker from '@/components/TeamPicker.vue'
 import CardViewer from '@/components/cards/CardViewer.vue'
@@ -62,7 +65,7 @@ import CardsNav from '@/components/cards/CardsNav.vue'
 import { CARDS_PATHS } from '@/components/navItems'
 import Icon from '@/components/Icon.vue'
 import { usePrefsStore } from '@/stores/prefsStore'
-import { useChristmas } from '@/composables/useChristmas'
+import { useHolidays } from '@/composables/useHolidays'
 import { useF1Store } from '@/stores/f1Store'
 import { useTeamTheme } from '@/composables/useTeamTheme'
 import { onRevalidate } from '@/services/http'
@@ -70,7 +73,7 @@ import { LOCALES, setLocale, locale } from '@/i18n'
 
 const store = useF1Store()
 const prefs = usePrefsStore()
-const { decor } = useChristmas()
+const { theme } = useHolidays()
 useTeamTheme()
 
 /** Choix de la langue (rechargement : certaines données sont mises en forme au chargement) */

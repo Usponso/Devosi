@@ -56,5 +56,7 @@ export default {
   TITLE_STYLE_LOCKED: "This title style isn't unlocked yet.",
   EVENT_NOT_CRAFTABLE: "Event cards can't be crafted.",
   DOOR_CLOSED: 'This door can’t be opened right now.',
+  NO_GIFT: 'No present to open right now.',
+  NEW_YEAR_OPENED: 'Present already open.',
   GIFT_OPENED: 'Door already open.',
 }

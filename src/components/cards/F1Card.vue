@@ -2,8 +2,8 @@
   <div
     ref="root"
     class="f1card"
-    :class="[locked ? 'locked' : `r-${card.rarity}`, { 'face-down': faceDown, tilt: interactive && !locked, zoomable: canZoom, [`finish-${finish}`]: finish && !locked, edition: editionLabel, 'is-masterpiece': isMasterpiece, 'is-poster': isPoster, 'is-fullart': isFullArt, 'is-event': isEvent, 'is-playing': isFullArt && card.type === 'playing_card', thick: edge }]"
-    :style="locked ? null : { '--tc': card.color }"
+    :class="[locked ? 'locked' : `r-${card.rarity}`, { 'face-down': faceDown, tilt: interactive && !locked, zoomable: canZoom, [`finish-${finish}`]: finish && !locked, edition: editionLabel, 'is-masterpiece': isMasterpiece, 'is-poster': isPoster, 'is-fullart': isFullArt, 'is-event': isEvent, 'is-bare': isEvent && !card.frame, 'is-playing': isFullArt && card.type === 'playing_card', thick: edge }]"
+    :style="locked ? null : { '--tc': card.color, ...(isEvent && { '--ev-frame': card.frame ? `url('${card.frame}')` : 'none', '--ev-back': `url('${card.back}')` }) }"
     @pointermove="onMove"
     @pointerleave="onLeave"
     @click="zoom"
@@ -44,11 +44,12 @@
           <span class="pt-foot">{{ $t('common.round', { n: card.poster.round }) }} · #{{ String(card.n).padStart(4, '0') }}</span>
           <span class="pt-rarity">{{ RARITY_LABEL[card.rarity] }}</span>
         </div>
-        <!-- Carte d'événement : illustration plein cadre, cadre de sapin et titre moderne -->
+        <!-- Carte d'événement : illustration avec cadre et titre, ou à bord perdu avec des vœux -->
         <div v-else-if="isEvent" class="event">
           <img :src="card.photo.url" alt="" loading="lazy" draggable="false" />
+          <span v-if="card.wish" class="ev-wish" :class="{ long: card.wish.length > 12 }">{{ card.wish }}</span>
           <span class="ev-rarity">{{ RARITY_LABEL[card.rarity] }}</span>
-          <div class="ev-title" :class="{ long: card.name.length > 12, longer: card.name.length > 16 }">
+          <div v-if="card.frame" class="ev-title" :class="{ long: card.name.length > 12, longer: card.name.length > 16 }">
             <b>{{ card.name.replace(/ \d+$/, '') }}</b>
             <span>{{ yearsLabel }} · {{ card.sub }}</span>
           </div>
@@ -769,13 +770,13 @@ function onLeave() {
   background: linear-gradient(0deg, rgb(5 14 38 / 0.95), rgb(5 14 38 / 0.72) 22%, transparent 42%);
 }
 
-/* Cadre de sapin enneigé, posé par-dessus l'illustration */
+/* Cadre de l'événement, posé par-dessus l'illustration */
 .event::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: url('/cards/evenements/cadre-sapin.webp') center / 100% 100%;
+  background: var(--ev-frame) center / 100% 100%;
 }
 
 .ev-rarity {
@@ -1135,10 +1136,10 @@ function onLeave() {
   color: rgba(255, 255, 255, 0.45);
 }
 
-/* Carte d'événement : dos en paquet cadeau, le logo gravé dans le médaillon doré */
+/* Carte d'événement : dos illustré, le logo gravé dans le médaillon doré */
 .is-event .back {
   border: none;
-  background: url('/cards/evenements/dos-noel.jpg') center / cover;
+  background: var(--ev-back) center / cover;
 }
 
 .is-event .back-body { gap: 0.5cqw; }
@@ -1152,4 +1153,59 @@ function onLeave() {
 .is-event .back-logo { font-size: 12.5cqw; line-height: 1.1; }
 .is-event .back-logo span { color: #a30d1f; }
 .is-event .back-sub { font-size: 3.3cqw; line-height: 1.3; letter-spacing: 0.24em; }
+
+/* Événement sans cadre : illustration à bord perdu, vœux calligraphiés et rareté cerclée d'or */
+.is-bare .event img { top: 0; left: 0; width: 100%; height: 100%; }
+.is-bare .event::before { background: linear-gradient(0deg, rgb(12 8 40 / 0.8), transparent 34%); }
+.is-bare .event::after { display: none; }
+
+.ev-wish {
+  position: absolute;
+  inset: auto 0 9cqw;
+  z-index: 3;
+  text-align: center;
+  white-space: nowrap;
+  font-family: 'Great Vibes', cursive;
+  font-size: 18cqw;
+  line-height: 1.35;
+  background: linear-gradient(170deg, #fffbe8 10%, #ffdf86 45%, #d9a02c 80%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0.4cqw 0.2cqw #3d2400) drop-shadow(0 0 2.4cqw rgb(10 6 35 / 0.95)) drop-shadow(0 0 4cqw rgb(10 6 35 / 0.7));
+}
+
+/* « Happy New Year » */
+.ev-wish.long { bottom: 11.5cqw; font-size: 12.4cqw; }
+
+.is-bare .ev-rarity {
+  bottom: 4cqw;
+  border: 0.35cqw solid #f0cf7a;
+  color: #ffe9a0;
+  background: rgb(12 8 40 / 0.65);
+  box-shadow: none;
+}
+/* Reflet holographique atténué, pour garder les couleurs de l'illustration */
+.is-bare .holo { opacity: 0.05; }
+.is-bare.tilt:hover .holo { opacity: 0.35; }
+
+/* Dos : le logo doré dans le cercle bleu nuit, cerclé d'or */
+.is-bare .back-body { position: relative; }
+
+.is-bare .back-body::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 49.6%;
+  width: 55.5cqw;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 1.1cqw solid #e0b450;
+  border-radius: 50%;
+  box-shadow: 0 0 3cqw rgb(255 214 90 / 0.5), inset 0 0 3cqw rgb(255 214 90 / 0.25);
+}
+
+.is-bare .back-logo,
+.is-bare .back-sub { color: #f0cf7a; text-shadow: none; }
+.is-bare .back-logo span { color: #ff4a5a; }
 </style>

@@ -60,3 +60,14 @@ export function describeCard(card) {
 /** Numéros d'une carte numérotée : « n° 07, 19 » (`printRun` : tirage, pour le nombre de chiffres) */
 export const serialList = (serials, printRun) =>
   t('viewer.serialNo', { n: serials.map((n) => String(n).padStart(String(printRun).length, '0')).join(', ') })
+
+/** Contenu d'un cadeau, hors carte : « +3 packs · +1 pack spécial » */
+export const giftText = (g) =>
+  [
+    g.coins && t('common.coins', { n: formatCoins(g.coins) }, g.coins),
+    g.packs && t('christmas.packs', g.packs),
+    g.special && t('christmas.special', g.special),
+  ]
+    .filter(Boolean)
+    .map((s) => `+${s}`)
+    .join(' · ')

@@ -56,5 +56,7 @@ export default {
   TITLE_STYLE_LOCKED: 'Ce style de titre n’est pas encore débloqué.',
   EVENT_NOT_CRAFTABLE: "Les cartes d’événement ne se fabriquent pas.",
   DOOR_CLOSED: 'Cette case n’est pas ouvrable pour le moment.',
+  NO_GIFT: 'Pas de cadeau à ouvrir en ce moment.',
+  NEW_YEAR_OPENED: 'Cadeau déjà ouvert.',
   GIFT_OPENED: 'Case déjà ouverte.',
 }

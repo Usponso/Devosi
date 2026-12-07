@@ -16,6 +16,7 @@ import {
   claimLoginStreak,
   openMysteryCard,
   openAdventDoor,
+  claimNewYearGift,
   buyPack,
   claimPrediction,
   fetchEditionCards,
@@ -225,6 +226,8 @@ export const useCollectionStore = defineStore('collection', {
     },
     /** Cases du calendrier de l'avent à ouvrir */
     adventReady: (state) => (state.status?.advent ? state.status.advent.day - state.status.advent.doors.length : 0),
+    /** Cadeau du Nouvel An à ouvrir (0 ou 1) */
+    newYearReady: (state) => Number(state.status?.new_year?.opened === false),
     /** Propositions d'échange reçues en attente */
     tradesReady: (state) => state.status?.trades_ready ?? 0,
     /** Succès débloqués dont la récompense attend */
@@ -242,7 +245,7 @@ export const useCollectionStore = defineStore('collection', {
     /** Pastille du menu : packs à ouvrir et récompenses de quêtes (pack de bienvenue et 3 packs offerts à un nouveau visiteur) */
     packBadge(state) {
       if (!state.status) return state.noSession ? 4 : 0
-      return this.packsToOpen + this.questsReady + this.achievementsReady + this.tradesReady + this.adventReady
+      return this.packsToOpen + this.questsReady + this.achievementsReady + this.tradesReady + this.adventReady + this.newYearReady
     },
     /** Doublons par rareté : { common: { copies, value }, … } */
     duplicates(state) {
@@ -592,6 +595,15 @@ export const useCollectionStore = defineStore('collection', {
       const { status, card, ...gift } = await openAdventDoor(day)
       this.setStatus(status)
       const won = card ? this.addCard(card) : null
+      this.refreshQuests()
+      return { ...gift, card: won }
+    },
+
+    /** Ouvre le cadeau du Nouvel An : { coins, packs, special, card } */
+    async claimNewYearGift() {
+      const { status, card, ...gift } = await claimNewYearGift()
+      this.setStatus(status)
+      const won = this.addCard(card)
       this.refreshQuests()
       return { ...gift, card: won }
     },

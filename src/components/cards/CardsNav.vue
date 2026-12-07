@@ -25,7 +25,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import Icon from '@/components/Icon.vue'
 import CoinBalance from './CoinBalance.vue'
-import { useChristmas } from '@/composables/useChristmas'
+import { useHolidays } from '@/composables/useHolidays'
 import { useCollectionStore } from '@/stores/collectionStore'
 
 /** Onglets communs à toutes les pages de la collection de cartes */
@@ -44,7 +44,7 @@ const TABS = [
 
 // Calendrier de l'avent, juste après les packs, le temps de l'événement
 const ADVENT_TAB = { to: '/avent', key: 'advent', icon: 'gift', badge: 'advent' }
-const { advent } = useChristmas()
+const { advent } = useHolidays()
 const tabs = computed(() => (advent.value ? [...TABS.slice(0, 2), ADVENT_TAB, ...TABS.slice(2)] : TABS))
 
 const route = useRoute()
