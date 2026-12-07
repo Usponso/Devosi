@@ -141,7 +141,7 @@ const EVENTS = {
   'n-2026': {
     name: 'Christmas 2026',
     sub: 'Christmas in the paddock',
-    text: 'A gift left under the tree on 25 and 26 December 2026: not found in any pack, only through trades once Christmas is over.',
+    text: 'Hidden behind the last door of the 2026 advent calendar: not found in any pack, only through trades once Christmas is over.',
   },
 }
 

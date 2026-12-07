@@ -1,5 +1,5 @@
 /** Pages de la section Cartes (barre d'onglets commune, lien « Cartes » actif) */
-export const CARDS_PATHS = ['/profil', '/packs', '/quetes', '/succes', '/echanges', '/boutique', '/collection', '/atelier', '/joueurs']
+export const CARDS_PATHS = ['/profil', '/packs', '/quetes', '/succes', '/echanges', '/boutique', '/collection', '/atelier', '/joueurs', '/avent']
 
 // `label` et `short` : clés de traduction (i18n/locales/*/nav.js)
 export const NAV_ITEMS = [

@@ -2,6 +2,7 @@ export default {
   label: 'Cards section',
   profile: 'My profile',
   packs: 'Packs',
+  advent: 'Advent',
   quests: 'Quests',
   achievements: 'Achievements',
   shop: 'Shop',

@@ -2,6 +2,7 @@ export default {
   label: 'Section Cartes',
   profile: 'Mon profil',
   packs: 'Packs',
+  advent: 'Avent',
   quests: 'Quêtes',
   achievements: 'Succès',
   shop: 'Boutique',

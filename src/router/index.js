@@ -20,6 +20,7 @@ const routes = [
   { path: '/boutique', component: () => import('@/views/ShopView.vue') },
   { path: '/collection', component: () => import('@/views/CollectionView.vue') },
   { path: '/collection/album/:id', component: () => import('@/views/AlbumView.vue') },
+  { path: '/avent', component: () => import('@/views/AdventView.vue') },
   { path: '/atelier', component: () => import('@/views/AtelierView.vue') },
   { path: '/joueurs', component: () => import('@/views/PlayersView.vue') },
   { path: '/joueurs/:username', component: () => import('@/views/PlayerView.vue') },

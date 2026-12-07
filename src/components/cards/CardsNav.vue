@@ -3,7 +3,7 @@
     <div class="container cn-inner">
       <div ref="scroller" class="cn-tabs">
         <router-link
-          v-for="tab in TABS"
+          v-for="tab in tabs"
           :key="tab.to"
           :to="tab.to"
           class="cn-tab"
@@ -21,10 +21,11 @@
 </template>
 
 <script setup>
-import { nextTick, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import Icon from '@/components/Icon.vue'
 import CoinBalance from './CoinBalance.vue'
+import { useChristmas } from '@/composables/useChristmas'
 import { useCollectionStore } from '@/stores/collectionStore'
 
 /** Onglets communs à toutes les pages de la collection de cartes */
@@ -40,6 +41,11 @@ const TABS = [
   { to: '/echanges', key: 'trades', icon: 'swap', badge: 'trades' },
   { to: '/joueurs', key: 'players', icon: 'users', badge: 'friends' },
 ]
+
+// Calendrier de l'avent, juste après les packs, le temps de l'événement
+const ADVENT_TAB = { to: '/avent', key: 'advent', icon: 'gift', badge: 'advent' }
+const { advent } = useChristmas()
+const tabs = computed(() => (advent.value ? [...TABS.slice(0, 2), ADVENT_TAB, ...TABS.slice(2)] : TABS))
 
 const route = useRoute()
 const col = useCollectionStore()
@@ -63,6 +69,7 @@ function profileBadge() {
 function badge(tab) {
   if (tab.badge === 'profile') return profileBadge()
   if (tab.badge === 'packs') return col.packsToOpen
+  if (tab.badge === 'advent') return col.adventReady
   if (tab.badge === 'quests') return col.questsReady
   if (tab.badge === 'achievements') return col.achievementsReady
   if (tab.badge === 'trades') return col.tradesReady

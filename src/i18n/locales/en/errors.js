@@ -55,6 +55,6 @@ export default {
   GENERIC: 'Something went wrong, try again.',
   TITLE_STYLE_LOCKED: "This title style isn't unlocked yet.",
   EVENT_NOT_CRAFTABLE: "Event cards can't be crafted.",
-  NO_GIFT: 'No present to unwrap today.',
-  GIFT_OPENED: 'Present already unwrapped.',
+  DOOR_CLOSED: 'This door can’t be opened right now.',
+  GIFT_OPENED: 'Door already open.',
 }

@@ -55,6 +55,6 @@ export default {
   GENERIC: 'Une erreur est survenue, réessaie.',
   TITLE_STYLE_LOCKED: 'Ce style de titre n’est pas encore débloqué.',
   EVENT_NOT_CRAFTABLE: "Les cartes d’événement ne se fabriquent pas.",
-  NO_GIFT: 'Pas de cadeau à déballer aujourd’hui.',
-  GIFT_OPENED: 'Cadeau déjà déballé.',
+  DOOR_CLOSED: 'Cette case n’est pas ouvrable pour le moment.',
+  GIFT_OPENED: 'Case déjà ouverte.',
 }

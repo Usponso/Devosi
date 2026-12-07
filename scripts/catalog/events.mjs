@@ -1,6 +1,6 @@
 /**
  * Cartes d'événement : offertes pendant quelques jours, jamais dans les packs ni à l'Atelier,
- * puis seulement par échange (distribution côté serveur, migration 20261209000001_christmas).
+ * puis seulement par échange (distribution côté serveur, migration 20261210000000_advent_calendar).
  * L'illustration (public/cards/evenements/) occupe toute la carte et l'app écrit le titre en bas.
  *
  * Appelé par scripts/build-catalog.mjs ; peut aussi être lancé seul (les numéros des cartes
@@ -20,7 +20,7 @@ export const eventCards = () => [
     sub: 'Noël au paddock',
     years: [2026, 2026],
     color: '#5AD1FF',
-    text: "Offerte au pied du sapin les 25 et 26 décembre 2026 : elle ne se trouve dans aucun pack, seulement par échange une fois Noël passé.",
+    text: "Cachée dans la dernière case du calendrier de l'avent 2026 : elle ne se trouve dans aucun pack, seulement par échange une fois Noël passé.",
     quote: null,
     photo: { url: '/cards/evenements/noel-2026.jpg' },
   },
